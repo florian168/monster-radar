@@ -98,10 +98,7 @@ a{color:var(--lime)}
   <h2>Diesel jetzt rund um Herlikofen</h2>
   <p class="note" style="margin-top:-6px" id="fstamp">Lade Live-Preise …</p>
   <div class="list" id="livefuel"></div>
-  <h2>Alle Tankstellen</h2>
-  <a class="live" href="https://www.benzinpreis-aktuell.de/dieselpreise-schwaebisch-gmuend-heute"><b>Diesel live in Schwäbisch Gmünd</b><small>Günstigste Tankstelle zuerst</small></a>
-  <div class="list" id="fuel" style="margin-top:12px"></div>
-  <p class="note">Faustregel: Abends ist Tanken meist deutlich günstiger als morgens. Preise: Tankerkönig / Markttransparenzstelle für Kraftstoffe, CC BY 4.0.</p>
+  <p class="note">Preise: Tankerkönig / Markttransparenzstelle für Kraftstoffe, CC BY 4.0.</p>
 </div></details>
 </main>
 
@@ -137,16 +134,6 @@ const ni=document.getElementById("n"),pf=document.getElementById("pfand"),res=do
 try{const v=localStorage.getItem("mr-n");if(v)ni.value=v}catch(e){}
 const calc=()=>{const k=Math.max(1,Math.min(99,parseInt(ni.value,10)||1));try{localStorage.setItem("mr-n",k)}catch(e){}
   res.innerHTML=deals.map(x=>`<div><span>${esc(x.shop)}</span><span>${eur(k*(x.price+(pf.checked?0.25:0)))}</span></div>`).join("")};
-const st=[
-  {n:"LD Tankstelle Herlikofen",a:"Holderäcker 1",u:"https://www.benzinpreis-aktuell.de/preise-t79ce8-schwaebisch-gmuend-ld",k:"direkt im Ort"},
-  {n:"AVIA XPress",a:"Hauptstraße 57 · 24 h",u:"https://www.benzinpreis-aktuell.de/preise-t20002-schwaebisch-gmuend-avia-xpress",k:"ca. 2 km"},
-  {n:"ENI Buchstraße",a:"Buchstraße 200",u:"https://www.benzinpreis-aktuell.de/preise-tffeca-schwaebisch-gmuend-agip-eni",k:"ca. 3 km"},
-  {n:"ARAL",a:"Deinbacher Straße 5",u:"https://www.benzinpreis-aktuell.de/preise-tf8efd-schwaebisch-gmuend-aral",k:"Gmünd"},
-  {n:"ARAL",a:"Remsstraße 10 · 24 h",u:"https://www.benzinpreis-aktuell.de/preise-tc350c-schwaebisch-gmuend-aral",k:"Gmünd"},
-  {n:"SB Tankstelle",a:"Graf-von-Soden-Str. 9 · 24 h",u:"https://www.benzinpreis-aktuell.de/preise-ta101c-schwaebisch-gmuend-sb",k:"oft günstig"},
-  {n:"HEM",a:"Reutestraße 20",u:"https://www.benzinpreis-aktuell.de/preise-t3131c-schwaebisch-gmuend-hem",k:"Gmünd"}
-];
-document.getElementById("fuel").innerHTML=st.map(x=>`<a class="row st" href="${x.u}"><div class="pump" aria-hidden="true">⛽︎</div><div><b>${esc(x.n)}</b><small>${esc(x.a)}</small></div><span class="badge">${esc(x.k)} ›</span></a>`).join("");
 ni.addEventListener("input",calc);pf.addEventListener("change",calc);calc();
 
 // Live-Dieselpreise
