@@ -1,0 +1,15 @@
+{
+  "updated": "2026-12-14T12:32:25+00:00",
+  "zip": "73527",
+  "source": "marktguru.de",
+  "deals": [
+    {
+      "shop": "METRO",
+      "price": 1.25,
+      "from": "2026-12-14",
+      "to": "2026-12-19",
+      "info": "Energy Drink · Pack für 14,99 € (2,50 €/l) · statt 17,84 €",
+      "pack": true
+    }
+  ]
+}
