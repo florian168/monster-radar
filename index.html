@@ -57,7 +57,7 @@ a{color:var(--lime)}
 </style></head><body>
 <main class="band">
   <h1>Monster-Radar für Fabi</h1>
-  <p class="sub">Herlikofen und Schwäbisch Gmünd · Angebote der Woche, Stand 3. Dezember 2026</p>
+  <p class="sub">Herlikofen und Schwäbisch Gmünd · Angebote der Woche, <span id="stand">Stand 3. Dezember 2026</span></p>
 
 <details class="dd" open><summary><span>Monster-Angebote</span><small>günstigste Dose der Woche</small></summary><div class="ddb">
   <section class="hero" aria-live="polite">
@@ -87,7 +87,7 @@ a{color:var(--lime)}
   </div>
   <p class="note">Gerechnet mit dem Angebotspreis pro 0,5-l-Dose, auch wenn das Angebot noch nicht oder nicht mehr gilt. Bei Penny gibt es den Preis nur im Pack.</p>
   <h2>Gut zu wissen</h2>
-  <p class="note">Die Preise stammen aus den bundesweiten Prospekten (laut kaufDA) und können in einzelnen Filialen abweichen. REWE und Edeka haben diese Woche keine Monster im Prospekt. Für die aktuellen Angebote jeder Woche einfach den Link unten öffnen.</p>
+  <p class="note">Die Angebote werden jeden Morgen automatisch für die Gegend um Herlikofen (PLZ 73527) geholt und können in einzelnen Filialen abweichen. Preis pro 0,5-l-Dose; bei Packs umgerechnet.</p>
   <div class="links">
     <a href="https://www.kaufda.de/Angebote/Monster-Energy">Aktuelle Monster-Angebote bei kaufDA</a>
     <a href="https://www.marktguru.de/search/monster%20energy">Monster-Angebote bei Marktguru</a>
@@ -108,7 +108,8 @@ a{color:var(--lime)}
 const TK_KEY="dd9312e5-f040-483d-88fb-329c19f496a9";
 const HOME={lat:48.8051,lng:9.8495};
 
-const deals=[
+// Fallback, falls offers.json fehlt. offers.json wird täglich automatisch per GitHub Action erneuert.
+let deals=[
   {shop:"Lidl",price:0.75,from:"2026-12-07",to:"2026-12-12",info:"Schwerzerallee 24 oder Benzholzstraße 12, Gmünd",pack:false},
   {shop:"Penny",price:0.89,from:"2026-11-30",to:"2026-12-06",info:"Pack für 8,89 € (ca. 10 Dosen, 1,78 €/l)",pack:true},
   {shop:"Müller",price:0.99,from:"2026-11-30",to:"2026-12-05",info:"statt 1,49 €",pack:false}
@@ -118,22 +119,33 @@ const d=s=>{const [y,m,t]=s.split("-").map(Number);return new Date(y,m-1,t)};
 const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 const fmt=s=>d(s).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});
 const state=x=>today<d(x.from)?"soon":today>d(x.to)?"past":"now";
-deals.sort((a,b)=>a.price-b.price);
-const live=deals.filter(x=>state(x)==="now");
-const best=live[0], cheapest=deals.find(x=>state(x)!=="past");
-const hp=document.getElementById("heroPrice"),ht=document.getElementById("heroTxt"),hl=document.getElementById("heroLbl");
-if(best){hp.textContent=eur(best.price);ht.textContent=`${best.shop} · gilt bis ${fmt(best.to)}${best.pack?" · nur im Pack":""}`;
-  if(cheapest&&cheapest!==best&&cheapest.price<best.price)ht.textContent+=` · ab ${fmt(cheapest.from)} bei ${cheapest.shop} nur ${eur(cheapest.price)}`;}
-else if(cheapest){hl.textContent="Bald am günstigsten";hp.textContent=eur(cheapest.price);ht.textContent=`${cheapest.shop} · ab ${fmt(cheapest.from)}`;}
-else{hl.textContent="Angebote abgelaufen";hp.textContent="—";ht.textContent="Die neuen Prospekte findest du über die Links unten.";}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lab={now:["gilt jetzt","now"],soon:["",""],past:["abgelaufen",""]};
-document.getElementById("list").innerHTML=deals.map(x=>{const s=state(x);const t=s==="soon"?"ab "+fmt(x.from):lab[s][0];
-  return `<div class="row ${s==="past"?"off":""}"><div class="price">${eur(x.price)}</div><div><b>${esc(x.shop)}</b><small>${esc(x.info)} · ${fmt(x.from)} bis ${fmt(x.to)}</small></div><span class="badge ${lab[s][1]}">${esc(t)}</span></div>`}).join("");
+const hp=document.getElementById("heroPrice"),ht=document.getElementById("heroTxt"),hl=document.getElementById("heroLbl");
+const renderDeals=()=>{
+  deals.sort((a,b)=>(state(a)==="past")-(state(b)==="past")||a.price-b.price);
+  const live=deals.filter(x=>state(x)==="now");
+  const best=live[0], cheapest=[...deals].filter(x=>state(x)!=="past").sort((a,b)=>a.price-b.price)[0];
+  hl.textContent="Heute am günstigsten";
+  if(best){hp.textContent=eur(best.price);ht.textContent=`${best.shop} · gilt bis ${fmt(best.to)}${best.pack?" · nur im Pack":""}`;
+    if(cheapest&&cheapest!==best&&cheapest.price<best.price)ht.textContent+=` · ab ${fmt(cheapest.from)} bei ${cheapest.shop} nur ${eur(cheapest.price)}`;}
+  else if(cheapest){hl.textContent="Bald am günstigsten";hp.textContent=eur(cheapest.price);ht.textContent=`${cheapest.shop} · ab ${fmt(cheapest.from)}`;}
+  else{hl.textContent="Gerade kein Angebot";hp.textContent="—";ht.textContent="Diese Woche hat kein Markt in der Nähe Monster im Angebot.";}
+  document.getElementById("list").innerHTML=deals.length?deals.map(x=>{const s=state(x);const t=s==="soon"?"ab "+fmt(x.from):lab[s][0];
+    return `<div class="row ${s==="past"?"off":""}"><div class="price">${eur(x.price)}</div><div><b>${esc(x.shop)}</b><small>${esc(x.info)} · ${fmt(x.from)} bis ${fmt(x.to)}</small></div><span class="badge ${lab[s][1]}">${esc(t)}</span></div>`}).join(""):'<p class="note">Keine Monster-Angebote im Umkreis gefunden.</p>';
+};
 const ni=document.getElementById("n"),pf=document.getElementById("pfand"),res=document.getElementById("res");
 try{const v=localStorage.getItem("mr-n");if(v)ni.value=v}catch(e){}
 const calc=()=>{const k=Math.max(1,Math.min(99,parseInt(ni.value,10)||1));try{localStorage.setItem("mr-n",k)}catch(e){}
-  res.innerHTML=deals.map(x=>`<div><span>${esc(x.shop)}</span><span>${eur(k*(x.price+(pf.checked?0.25:0)))}</span></div>`).join("")};
+  res.innerHTML=deals.filter(x=>state(x)!=="past").map(x=>`<div><span>${esc(x.shop)}</span><span>${eur(k*(x.price+(pf.checked?0.25:0)))}</span></div>`).join("")||"<div><span>Gerade kein Angebot</span><span>–</span></div>"};
+renderDeals();
+fetch("offers.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+  if(!Array.isArray(j.deals))return;
+  deals=j.deals.filter(x=>x&&typeof x.price==="number"&&x.from&&x.to);
+  renderDeals();calc();
+  const up=new Date(j.updated);
+  document.getElementById("stand").textContent="automatisch aktualisiert am "+up.toLocaleDateString("de-DE",{day:"numeric",month:"long"})+", "+up.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+}).catch(()=>{});
 ni.addEventListener("input",calc);pf.addEventListener("change",calc);calc();
 
 // Live-Dieselpreise

@@ -1,0 +1,35 @@
+name: Monster-Angebote aktualisieren
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # täglich ca. 5:17 Uhr (Winterzeit) / 6:17 Uhr (Sommerzeit)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-offers
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Angebote holen
+        run: python scripts/update_offers.py
+      - name: Speichern, falls sich etwas geändert hat
+        run: |
+          if git diff --quiet -- offers.json && git ls-files --error-unmatch offers.json >/dev/null 2>&1; then
+            echo "Keine Änderung"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add offers.json
+          git commit -m "Monster-Angebote aktualisiert"
+          git push
