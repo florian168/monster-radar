@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T05:00:23+00:00",
+  "updated": "2026-12-24T05:01:33+00:00",
   "zip": "73527",
   "source": "marktguru.de",
   "deals": [
@@ -10,6 +10,14 @@
       "to": "2026-12-24",
       "info": "Energy Drink",
       "pack": false
+    },
+    {
+      "shop": "ALDI SÜD",
+      "price": 0.89,
+      "from": "2027-01-08",
+      "to": "2027-01-09",
+      "info": "Energy Drink · Pack für 8,88 € (1,78 €/l)",
+      "pack": true
     }
   ]
 }
