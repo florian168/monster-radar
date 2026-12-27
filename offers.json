@@ -1,8 +1,16 @@
 {
-  "updated": "2026-12-26T04:55:03+00:00",
+  "updated": "2026-12-27T04:58:19+00:00",
   "zip": "73527",
   "source": "marktguru.de",
   "deals": [
+    {
+      "shop": "Netto Marken-Discount",
+      "price": 0.77,
+      "from": "2026-12-28",
+      "to": "2027-01-02",
+      "info": "Energy Drink",
+      "pack": false
+    },
     {
       "shop": "ALDI SÜD",
       "price": 0.89,
@@ -10,6 +18,14 @@
       "to": "2027-01-09",
       "info": "Energy Drink · Pack für 8,88 € (1,78 €/l)",
       "pack": true
+    },
+    {
+      "shop": "PENNY",
+      "price": 0.99,
+      "from": "2026-12-28",
+      "to": "2027-01-02",
+      "info": "Energy Drink",
+      "pack": false
     }
   ]
 }
